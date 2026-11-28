@@ -232,6 +232,20 @@ export default async function handler(req, res) {
     set('customer', first(body.client_name, body.customer));
     set('phone', first(body.client_phone, body.phone));
 
+    // Delivery location for regional analytics. Omitted or invalid metadata
+    // does not erase a previously saved location or block a status event.
+    const deliveryCity = typeof body.client_address_city === 'string'
+      ? body.client_address_city.normalize('NFC').trim() : '';
+    const deliveryState = typeof body.client_address_state === 'string'
+      ? body.client_address_state.trim().toUpperCase() : '';
+    if (deliveryCity && deliveryCity.length <= 120 && !/[\u0000-\u001f\u007f]/.test(deliveryCity)) {
+      record.city = deliveryCity;
+    }
+    if (['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'].includes(deliveryState)) {
+      record.state = deliveryState;
+    }
+
+
     set(
       'product',
       first(
