@@ -1,7 +1,9 @@
--- Narrow the tracking candidate set before per-lead lateral lookups.
--- A lead without a matching link could not survive the existing inner lateral
--- join; this scope preserves the same eligibility, filtering and metrics.
--- Activation checks exact Master list/page/summary before and after.
+-- BRYX Connect: limit tracking reads to leads with a link in the period.
+-- Activation compared exact Master list/page/summary responses.
+-- Additional regression migration verify_tracking_scope_all_operations compared
+-- list/page/summary across all four active operations, two periods, pagination
+-- and future-order status (36 exact comparisons), without changing records.
+-- Apply:
 BEGIN;
 SET LOCAL lock_timeout='2s';
 SET LOCAL statement_timeout='25s';
@@ -170,7 +172,8 @@ BEGIN
 END;$verify$;
 COMMIT;
 
--- Rollback: execute these original function definitions:
+-- Rollback: execute only the following definitions without this comment block.
+/*
 CREATE OR REPLACE FUNCTION public.bryx_connect_tracking_list(p_user_id uuid, p_since date, p_until date, p_connection_id uuid DEFAULT NULL::uuid, p_search text DEFAULT ''::text, p_status text DEFAULT ''::text, p_offset integer DEFAULT 0)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -307,3 +310,4 @@ BEGIN
  RETURN v_result;
 END;$function$
 ;
+*/
