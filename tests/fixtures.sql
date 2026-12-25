@@ -1,6 +1,8 @@
 create role anon;
 create role authenticated;
 create role service_role;
+create function public.bryx_claim_master_purchase(p_order_code text,p_start_at timestamptz)
+returns jsonb language sql as $$ select null::jsonb $$;
 create schema extensions;
 create schema bryx_purchase_private;
 -- Test double only: production keeps its existing encrypted-token implementation.
